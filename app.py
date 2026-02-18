@@ -10,66 +10,12 @@ from dotenv import load_dotenv
 import os
 import style_utils 
 import ui_components  
-import ui_components
 
 load_dotenv()
 
 # WHAT: Sets the browser tab title, icon, and forces the layout to use the full screen width.
 st.set_page_config(page_title="Police Command Center", page_icon="👮", layout="wide")
 
-# #def main():
-#     #WHAT: The main execution function for the dashboard.
-#     #WHY: Encapsulates all UI logic and styling in one place.
-#     # WHAT: Forces the app to use Times New Roman and specific font sizes.
-#     # HOW: Injects raw HTML/CSS into the Streamlit frontend.
-#     # WHY: Provides a professional, academic, and highly readable look for project demonstrations.
-#     st.markdown("""
-#     <style>
-#         /* 1. Global Font & Size Override */
-#         @import url('https://fonts.googleapis.com/css2?family=Tinos&display=swap');
-
-#         html, body, [class*="st-"], .main, .stApp, p, div, label, span, button {
-#             font-family: 'Times New Roman', Times, serif !important;
-#             font-size: 20px !important; /* Base size for all content */
-#         }
-
-#         /* 2. Specific Sidebar Override (Often missed) */
-#         [data-testid="stSidebar"] * {
-#             font-family: 'Times New Roman', Times, serif !important;
-#             font-size: 18px !important;
-#         }
-
-#         /* 3. Heading Hierarchy */
-#         h1 {
-#             font-size: 48px !important;
-#             font-weight: 800 !important;
-#             margin-bottom: 20px !important;
-#         }
-#         h2 {
-#             font-size: 38px !important;
-#             font-weight: 700 !important;
-#             color: #1E3A8A !important; /* Dark Blue for professional look */
-#         }
-#         h3 {
-#             font-size: 30px !important;
-#             font-weight: 600 !important;
-#         }
-
-#         /* 4. Dataframe and Table Text */
-#         .stTable, .stDataFrame, [data-testid="stTable"] td {
-#             font-size: 18px !important;
-#         }
-
-#         /* 5. Metrics Size (Today/Week counts) */
-#         [data-testid="stMetricValue"] {
-#             font-size: 32px !important;
-#         }
-#         [data-testid="stMetricLabel"] {
-#             font-size: 22px !important;
-#         }
-#     </style>
-# """, unsafe_allow_html=True)
-    
 # --- Secure Login Logic ---
 def check_login(username, password):
     """
@@ -83,9 +29,22 @@ def check_login(username, password):
             query = text("SELECT password_hash, full_name, role FROM users WHERE username=:u")
             result = conn.execute(query, {"u": username}).fetchone()
             if result and bcrypt.checkpw(password.encode('utf-8'), result[0].encode('utf-8')):
-                return True, result[1], result[2]
+                full_name, role = result[1], result[2]
+
+                # ADD LOGGING FOR SUCCESS
+                analysis.log_event(username, role, "LOGIN_SUCCESS", f"User {full_name} logged in successfully.")
+                
+                return True, full_name, role
+            # Case 2: Incorrect Password or Username
+            else:
+                # ADD LOGGING FOR FAILURE
+                # We use 'Unknown' for role because we couldn't verify the user
+                analysis.log_event(username, "Unknown", "LOGIN_FAILED", f"Failed login attempt for username: {username}")
+            
     except Exception as e:
-        st.error(f"Login Error: {e}")
+        # Log the system error for the Admin to see
+        analysis.log_event(username, "System", "LOGIN_ERROR", f"Database error during login: {str(e)}")
+        
     return False, None, None
 
 # --- AUTHENTICATION FLOW ---
@@ -520,16 +479,6 @@ else:
                                 st.table(step_df)
                        
                         st.divider()
-                        st.write("### 🧠 Model Feedback")
-                        fb1, fb2, fb3 = st.columns([1,1,4])
-                        with fb1:
-                            if st.button("👍 Correct"):
-                                analysis.save_patrol_feedback(plan['station'], plan['type'], plan['timing'], "Positive")
-                                st.toast("Feedback Saved.")
-                        with fb2:
-                            if st.button("👎 Wrong"):
-                                analysis.save_patrol_feedback(plan['station'], plan['type'], plan['timing'], "Negative")
-                                st.toast("Feedback Saved.")
 
 
     # --- TAB 6: MANAGE USERS ---

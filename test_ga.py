@@ -45,7 +45,6 @@ import numpy as np
 #     test_genetic_algorithm()
 
 # this is to test the closeness
-
 import analysis
 import pandas as pd
 import numpy as np

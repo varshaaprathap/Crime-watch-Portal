@@ -388,36 +388,6 @@ def extract_data_from_pdf(pdf_file):
         return None
     return data
 
-
-# def process_bulk_csv(csv_file):
-#     """
-#     WHAT: Handles large historical datasets.
-#     HOW: Reads CSV, cleans column names, lookups GPS coordinates, and saves to DB.
-#     WHY: Necessary for 'Batch' processing when years of crime data are being imported.
-#     """
-#     engine = connect_db()
-#     try:
-#         df = pd.read_csv(csv_file)
-#         df.columns = [c.lower().replace(' ', '_') for c in df.columns]
-#         for col in ['date_reported', 'date_of_occurrence', 'time_of_occurrence']:
-#             if col in df.columns: df[col] = pd.to_datetime(df[col], errors='coerce')
-       
-#         lookup = get_pincode_lookup()
-#         df['latitude'] = df['pincode'].apply(lambda x: lookup.get(str(x), (None, None))[0])
-#         df['longitude'] = df['pincode'].apply(lambda x: lookup.get(str(x), (None, None))[1])
-#         df = df.dropna(subset=['latitude'])
-       
-#         with engine.begin() as conn:
-#             df.to_sql('crimes', conn, if_exists='append', index=False)
-#         log_event(
-#             st.session_state.get('username', 'Admin'), 
-#             st.session_state.get('role', 'Admin'), 
-#             "BULK_DATA_UPLOAD", 
-#             f"Processed CSV upload: {len(df)} records added."
-#         )
-#         run_full_analysis()
-#         return True, f"Added {len(df)} records."
-#     except Exception as e: return False, f"Error: {e}"
 def process_bulk_csv(csv_file):
     engine = connect_db()
     try:
@@ -902,10 +872,10 @@ def get_station_high_risk_zones(station_code):
     return pd.read_sql(query, engine, params={"s": station_code})
 
 
-def save_patrol_feedback(station, p_type, time_sugg, rating):
-    try:
-        with connect_db().begin() as c: c.execute(text("INSERT INTO patrol_feedback (station_code, patrol_type, suggested_time, user_rating, timestamp) VALUES (:s, :p, :t, :r, NOW())"), {"s": station, "p": p_type, "t": time_sugg, "r": rating})
-    except: return False
+# def save_patrol_feedback(station, p_type, time_sugg, rating):
+#     try:
+#         with connect_db().begin() as c: c.execute(text("INSERT INTO patrol_feedback (station_code, patrol_type, suggested_time, user_rating, timestamp) VALUES (:s, :p, :t, :r, NOW())"), {"s": station, "p": p_type, "t": time_sugg, "r": rating})
+#     except: return False
 
 
 def calculate_station_routes(station_code, num_units):
@@ -962,7 +932,7 @@ def save_note(u, n):
             )
         
         # Log the action in system_logs
-        log_event(u, "Commander", "NOTE_CREATED", f"Note saved: {n}")
+        #log_event(u, "Commander", "NOTE_CREATED", f"Note saved: {n}")
         
     except Exception as e: 
         # CHECK YOUR TERMINAL FOR THIS ERROR MESSAGE
@@ -991,7 +961,7 @@ def delete_note(note_id, u):
             )
         
         # NEW: Log the deletion event, including the ID of the note removed
-        log_event(u, "Commander", "NOTE_DELETED", f"Officer deleted tactical note ID: {note_id}")
+        #log_event(u, "Commander", "NOTE_DELETED", f"Officer deleted tactical note ID: {note_id}")
         return True
     except Exception as e:
         print(f"Delete Error: {e}")
