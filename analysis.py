@@ -256,6 +256,9 @@ def update_user_password(username, new_password):
     try:
         with engine.begin() as conn:
             conn.execute(text("UPDATE users SET password_hash = :p WHERE username = :u"), {"p": hashed, "u": username})
+        
+        log_event(st.session_state.get('username', 'System'), "Admin", "USER_MANAGEMENT", f"Updated password for user: {username}")
+        
         return True, "Password updated."
     except Exception as e: return False, f"Error: {e}"
 
@@ -265,6 +268,9 @@ def delete_user(username):
     try:
         with engine.begin() as conn:
             conn.execute(text("DELETE FROM users WHERE username = :u"), {"u": username})
+            
+        log_event(st.session_state.get('username', 'System'), "Admin", "USER_MANAGEMENT", f"Deleted user: {username}")
+        
         return True, "User deleted."
     except Exception as e: return False, f"Error: {e}"
 
